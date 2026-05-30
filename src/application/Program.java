@@ -1,12 +1,13 @@
 package application;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.io.IOException;
 import java.util.Scanner;
 
 import model.MetroState;
 import search.AStarSolver;
+import service.HeuristicMatrix;
 import service.MetroMap;
+import util.AllRoutesGenerator;
 
 public class Program {
 
@@ -15,47 +16,72 @@ public class Program {
         Scanner sc = new Scanner(System.in);
 
         MetroMap map = new MetroMap();
-
-        System.out.print("Origem: ");
-        String origin = sc.nextLine();
-
-        System.out.print("Destino: ");
-        String destination = sc.nextLine();
-
-        Map<String, Integer> heuristic = new HashMap<>();
-
-        heuristic.put("E1", 40);
-        heuristic.put("E2", 35);
-        heuristic.put("E3", 30);
-        heuristic.put("E4", 20);
-        heuristic.put("E5", 15);
-        heuristic.put("E6", 10);
-        heuristic.put("E7", 12);
-        heuristic.put("E8", 18);
-        heuristic.put("E9", 16);
-        heuristic.put("E10", 25);
-        heuristic.put("E11", 0);
-        heuristic.put("E12", 9);
-        heuristic.put("E13", 14);
-        heuristic.put("E14", 20);
+        HeuristicMatrix heuristic = new HeuristicMatrix();
 
         AStarSolver solver = new AStarSolver(map, heuristic);
 
-        MetroState solution = solver.solve(origin, destination);
+        int option;
 
-        if (solution != null) {
+        do {
+            System.out.println("\n==============================");
+            System.out.println("     METRÔ DE PARIS - A*");
+            System.out.println("==============================");
+            System.out.println("1 - Buscar rota");
+            System.out.println("2 - Gerar CSV com todas as rotas");
+            System.out.println("0 - Sair");
+            System.out.print("Opção: ");
 
-            System.out.println("\nCaminho encontrado:");
+            option = Integer.parseInt(sc.nextLine());
 
-            System.out.println(solution.buildPath());
+            switch (option) {
+                case 1:
+                    System.out.print("\nOrigem: ");
+                    String origin = sc.nextLine().toUpperCase();
 
-            System.out.println("Tempo total: "
-                    + solution.getG()
-                    + " minutos");
+                    System.out.print("Destino: ");
+                    String destination = sc.nextLine().toUpperCase();
 
-        } else {
-            System.out.println("Nenhum caminho encontrado.");
-        }
+                    MetroState solution = solver.solve(origin, destination);
+
+                    if (solution == null) {
+                        System.out.println("\nNenhum caminho encontrado.");
+                    } else {
+                        System.out.println("\n===== RESULTADO =====");
+
+                        System.out.println("Caminho: " + String.join(" -> ", solution.buildPath()));
+
+                        System.out.println("Tempo total: " + solution.getG() + " minutos");
+                    }
+
+                    break;
+
+                case 2:
+
+                    try {
+                        AllRoutesGenerator generator = new AllRoutesGenerator(solver);
+
+                        generator.generateCsv("rotas_metro_paris.csv");
+
+                        System.out.println("\nArquivo gerado com sucesso!");
+
+                        System.out.println("Arquivo: rotas_metro_paris.csv");
+
+                    } catch (IOException e) {
+                        System.out.println("\nErro ao gerar CSV.");
+
+                        e.printStackTrace();
+                    }
+
+                    break;
+
+                case 0:
+                    System.out.println("\nEncerrando aplicação...");
+                    break;
+
+                default:
+                    System.out.println("\nOpção inválida.");
+            }
+        } while (option != 0);
 
         sc.close();
     }

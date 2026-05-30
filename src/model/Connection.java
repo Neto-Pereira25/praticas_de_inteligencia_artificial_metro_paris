@@ -2,9 +2,9 @@ package model;
 
 public class Connection {
 
-    private String destination;
-    private int distance;
-    private String line;
+    private final String destination;
+    private final int distance;
+    private final String line;
 
     public Connection(String destination, int distance, String line) {
         this.destination = destination;

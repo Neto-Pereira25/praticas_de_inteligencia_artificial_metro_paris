@@ -1,41 +1,39 @@
 package search;
 
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
-import java.util.Set;
 
 import model.Connection;
 import model.MetroState;
+import service.HeuristicMatrix;
 import service.MetroMap;
 
 public class AStarSolver {
 
     private final MetroMap map;
+    private final HeuristicMatrix heuristic;
 
-    private final Map<String, Integer> heuristic;
-
-    public AStarSolver(MetroMap map,
-            Map<String, Integer> heuristic) {
-
+    public AStarSolver(MetroMap map, HeuristicMatrix heuristic) {
         this.map = map;
         this.heuristic = heuristic;
     }
 
-    public MetroState solve(String start,
-            String goal) {
+    public MetroState solve(String start, String goal) {
 
         PriorityQueue<MetroState> open = new PriorityQueue<>();
 
-        Set<String> closed = new HashSet<>();
+        Map<String, Double> bestCosts = new HashMap<>();
 
         MetroState initial = new MetroState(start);
 
         initial.setG(0);
-        initial.setH(heuristic.get(start));
+        initial.setH(heuristic.get(start, goal));
         initial.setF(initial.getH());
 
         open.add(initial);
+
+        bestCosts.put(start, 0.0);
 
         while (!open.isEmpty()) {
 
@@ -45,38 +43,51 @@ public class AStarSolver {
                 return current;
             }
 
-            closed.add(current.getStation());
+            for (Connection connection : map.getConnections(
+                    current.getStation())) {
 
-            for (Connection connection : map.getConnections(current.getStation())) {
+                double moveCost = connection.getDistance() * 2;
+
+                double changeLineCost = 0;
+
+                if (current.getCurrentLine() != null &&
+                        !current.getCurrentLine()
+                                .equals(connection.getLine())) {
+
+                    changeLineCost = 5;
+                }
+
+                double newCost = current.getG()
+                        + moveCost
+                        + changeLineCost;
 
                 String nextStation = connection.getDestination();
 
-                if (!closed.contains(nextStation)) {
+                if (newCost < bestCosts.getOrDefault(
+                        nextStation,
+                        Double.MAX_VALUE)) {
+
                     MetroState neighbor = new MetroState(nextStation);
-
-                    double travelTime = connection.getDistance() * 2;
-
-                    double lineChangeCost = 0;
-
-                    if (current.getCurrentLine() != null &&
-                            !current.getCurrentLine().equals(connection.getLine())) {
-
-                        lineChangeCost = 5;
-                    }
-
-                    double g = current.getG()
-                            + travelTime
-                            + lineChangeCost;
 
                     neighbor.setParent(current);
 
-                    neighbor.setCurrentLine(connection.getLine());
+                    neighbor.setCurrentLine(
+                            connection.getLine());
 
-                    neighbor.setG(g);
+                    neighbor.setG(newCost);
 
-                    neighbor.setH(heuristic.get(nextStation));
+                    neighbor.setH(
+                            heuristic.get(
+                                    nextStation,
+                                    goal));
 
-                    neighbor.setF(neighbor.getG() + neighbor.getH());
+                    neighbor.setF(
+                            neighbor.getG()
+                                    + neighbor.getH());
+
+                    bestCosts.put(
+                            nextStation,
+                            newCost);
 
                     open.add(neighbor);
                 }
