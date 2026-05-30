@@ -63,31 +63,21 @@ public class AStarSolver {
 
                 String nextStation = connection.getDestination();
 
-                if (newCost < bestCosts.getOrDefault(
-                        nextStation,
-                        Double.MAX_VALUE)) {
+                if (newCost < bestCosts.getOrDefault(nextStation, Double.MAX_VALUE)) {
 
                     MetroState neighbor = new MetroState(nextStation);
 
                     neighbor.setParent(current);
 
-                    neighbor.setCurrentLine(
-                            connection.getLine());
+                    neighbor.setCurrentLine(connection.getLine());
 
                     neighbor.setG(newCost);
 
-                    neighbor.setH(
-                            heuristic.get(
-                                    nextStation,
-                                    goal));
+                    neighbor.setH(heuristic.get(nextStation, goal));
 
-                    neighbor.setF(
-                            neighbor.getG()
-                                    + neighbor.getH());
+                    neighbor.setF(neighbor.getG() + neighbor.getH());
 
-                    bestCosts.put(
-                            nextStation,
-                            newCost);
+                    bestCosts.put(nextStation, newCost);
 
                     open.add(neighbor);
                 }
