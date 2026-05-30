@@ -51,37 +51,35 @@ public class AStarSolver {
 
                 String nextStation = connection.getDestination();
 
-                if (closed.contains(nextStation)) {
-                    continue;
+                if (!closed.contains(nextStation)) {
+                    MetroState neighbor = new MetroState(nextStation);
+
+                    double travelTime = connection.getDistance() * 2;
+
+                    double lineChangeCost = 0;
+
+                    if (current.getCurrentLine() != null &&
+                            !current.getCurrentLine().equals(connection.getLine())) {
+
+                        lineChangeCost = 5;
+                    }
+
+                    double g = current.getG()
+                            + travelTime
+                            + lineChangeCost;
+
+                    neighbor.setParent(current);
+
+                    neighbor.setCurrentLine(connection.getLine());
+
+                    neighbor.setG(g);
+
+                    neighbor.setH(heuristic.get(nextStation));
+
+                    neighbor.setF(neighbor.getG() + neighbor.getH());
+
+                    open.add(neighbor);
                 }
-
-                MetroState neighbor = new MetroState(nextStation);
-
-                double travelTime = connection.getDistance() * 2;
-
-                double lineChangeCost = 0;
-
-                if (current.getCurrentLine() != null &&
-                        !current.getCurrentLine().equals(connection.getLine())) {
-
-                    lineChangeCost = 5;
-                }
-
-                double g = current.getG()
-                        + travelTime
-                        + lineChangeCost;
-
-                neighbor.setParent(current);
-
-                neighbor.setCurrentLine(connection.getLine());
-
-                neighbor.setG(g);
-
-                neighbor.setH(heuristic.get(nextStation));
-
-                neighbor.setF(neighbor.getG() + neighbor.getH());
-
-                open.add(neighbor);
             }
         }
 
